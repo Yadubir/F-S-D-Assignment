@@ -155,7 +155,7 @@ export default function DealDetailsPage() {
                                         alt={deal.partner.name}
                                         className="w-12 h-12 object-contain"
                                         onError={(e) => {
-                                            (e.target as HTMLImageElement).src = '/placeholder-logo.png';
+                                            (e.target as HTMLImageElement).src = '/placeholder-logo.svg';
                                         }}
                                     />
                                 ) : (

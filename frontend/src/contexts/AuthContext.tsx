@@ -23,7 +23,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const refreshUser = async () => {
         try {
-            const token = Cookies.get('token');
+            // Check for token in cookie first, then localStorage
+            let token = Cookies.get('token');
+            if (!token && typeof window !== 'undefined') {
+                token = localStorage.getItem('token') || undefined;
+                // If found in localStorage but not in cookie, restore cookie
+                if (token) {
+                    Cookies.set('token', token, { expires: 7 });
+                }
+            }
+
             if (!token) {
                 setUser(null);
                 setIsLoading(false);
@@ -37,6 +46,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch {
             setUser(null);
             Cookies.remove('token');
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('token');
+            }
         } finally {
             setIsLoading(false);
         }
@@ -50,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const response = await authApi.login({ email, password });
         if (response.data.success) {
             Cookies.set('token', response.data.token, { expires: 7 });
+            localStorage.setItem('token', response.data.token);
             setUser(response.data.user);
         } else {
             throw new Error(response.data.message || 'Login failed');
@@ -60,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const response = await authApi.register({ name, email, password, companyName });
         if (response.data.success) {
             Cookies.set('token', response.data.token, { expires: 7 });
+            localStorage.setItem('token', response.data.token);
             setUser(response.data.user);
         } else {
             throw new Error(response.data.message || 'Registration failed');
@@ -71,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             await authApi.logout();
         } finally {
             Cookies.remove('token');
+            localStorage.removeItem('token');
             setUser(null);
         }
     };

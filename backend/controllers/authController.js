@@ -14,7 +14,7 @@ const sendTokenResponse = (user, statusCode, res) => {
 
     const options = {
         expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-        httpOnly: true,
+        httpOnly: false, // Allow JavaScript to read the cookie for session persistence
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
     };
@@ -43,6 +43,14 @@ export const register = async (req, res, next) => {
     try {
         const { name, email, password, companyName } = req.body;
 
+        // Validate required fields
+        if (!name || !email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: `Missing required fields: ${!name ? 'name ' : ''}${!email ? 'email ' : ''}${!password ? 'password' : ''}`.trim(),
+            });
+        }
+
         // Check if user exists
         const existingUser = await User.findOne({ email });
         if (existingUser) {
@@ -62,6 +70,14 @@ export const register = async (req, res, next) => {
 
         sendTokenResponse(user, 201, res);
     } catch (error) {
+        // Handle mongoose validation errors
+        if (error.name === 'ValidationError') {
+            const messages = Object.values(error.errors).map(err => err.message);
+            return res.status(400).json({
+                success: false,
+                message: messages.join(', '),
+            });
+        }
         next(error);
     }
 };

@@ -49,7 +49,7 @@ export default function DealCard({ deal, index = 0 }: DealCardProps) {
                                     alt={deal.partner.name}
                                     className="w-8 h-8 object-contain"
                                     onError={(e) => {
-                                        (e.target as HTMLImageElement).src = '/placeholder-logo.png';
+                                        (e.target as HTMLImageElement).src = '/placeholder-logo.svg';
                                     }}
                                 />
                             ) : (
